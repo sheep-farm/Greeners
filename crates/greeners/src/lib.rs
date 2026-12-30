@@ -38,6 +38,7 @@ pub use greeners_core::bootstrap;
 pub use greeners_core::bspline;
 pub use greeners_core::column;
 pub use greeners_core::copula;
+pub use greeners_core::covariance;
 pub use greeners_core::dataframe;
 pub use greeners_core::datasets;
 pub use greeners_core::descrstatsw;

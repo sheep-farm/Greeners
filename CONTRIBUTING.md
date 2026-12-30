@@ -16,9 +16,10 @@ By submitting a Pull Request (PR) to this repository, you agree to the following
 
 1.  **Authorship:** You declare that the submitted code is your own work or that you have the necessary rights to submit it.
 2.  **Rights Grant:** You grant the project maintainer (**[Flávio de Vasconcellos Corrêa (sheep-farm)]**) a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable license to use, modify, distribute, and sublicense your contribution.
-3.  **Dual Licensing Consent:** You explicitly understand and accept that the project maintainer may distribute your contribution under the current license (GPLv3) **and/or under future proprietary commercial licenses** (Dual Licensing), without the need for further notification or compensation.
+3.  **Dual Licensing Consent:** You explicitly understand and accept that the project maintainer may distribute your contribution under the current license (MIT, see [`LICENSE`](LICENSE)) **and/or under future proprietary commercial licenses** (Dual Licensing), without the need for further notification or compensation.
+4.  **Third-Party Code:** If your contribution adapts code from another project, say so in the Pull Request, use only sources whose licence is compatible with this project's, and keep the original copyright notice and licence text in the affected crate (for example in `THIRD_PARTY_NOTICES.md`). Items 2 and 3 apply to your own work; they do not remove the conditions attached to third-party code.
 
-**TL;DR:** The code remains free and open for the community (GPLv3), but the maintainer retains the right to offer alternative commercial licenses to companies to ensure the project's sustainability.
+**TL;DR:** The code remains free and open for the community (MIT), but the maintainer retains the right to offer alternative commercial licenses to companies to ensure the project's sustainability.
 
 ---
 If you have any questions, please open an issue before submitting your code!
