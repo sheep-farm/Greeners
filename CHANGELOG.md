@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Two-way clustered OLS and fixed-effects covariance projects the
+  Cameron-Gelbach-Miller estimate to positive semidefinite by clipping
+  negative eigenvalues, so finite-sample indefinite estimates retain finite
+  standard errors instead of failing fitted-covariance validation.
 - Corrected `Decomposition::stl` seasonal endpoint extension, period-period-3
   low-pass support, local-linear smoothing and median-based robustness weights.
   This intentionally changes numerical outputs while preserving the signature,

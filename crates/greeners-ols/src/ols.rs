@@ -1196,9 +1196,10 @@ impl OLS {
                     .collect();
                 let (joint, _) =
                     cluster_score_covariance(&inverse_design, &residuals, &intersection)?;
-                (covariance1 + covariance2 - joint)
+                let covariance = (covariance1 + covariance2 - joint)
                     * (g as f64 / (g - 1) as f64)
-                    * ((n - 1) as f64 / df_resid as f64)
+                    * ((n - 1) as f64 / df_resid as f64);
+                project_two_way_covariance_to_psd(&covariance)?
             }
         };
 
@@ -1302,6 +1303,43 @@ fn validate_alpha(alpha: f64) -> Result<(), GreenersError> {
         ));
     }
     Ok(())
+}
+
+fn project_two_way_covariance_to_psd(cov: &Array2<f64>) -> Result<Array2<f64>, GreenersError> {
+    let k = cov.nrows();
+    if k == 0 || cov.ncols() != k || cov.iter().any(|v| !v.is_finite()) {
+        return Err(GreenersError::InvalidOperation(
+            "Two-way clustered covariance must be finite, square and nonempty".into(),
+        ));
+    }
+    let symmetric = cov * 0.5 + &cov.t() * 0.5;
+    let (eigenvalues, eigenvectors) = symmetric.eigh(UPLO::Lower)?;
+    if eigenvalues.iter().any(|v| !v.is_finite()) {
+        return Err(GreenersError::InvalidOperation(
+            "Two-way clustered covariance eigenvalues must be finite".into(),
+        ));
+    }
+    if eigenvalues.iter().all(|&value| value >= 0.0) {
+        return Ok(symmetric);
+    }
+    // The Cameron-Gelbach-Miller two-way estimator is not guaranteed positive
+    // semidefinite in finite samples. Clip negative eigenvalues so reported
+    // variances and downstream inference remain well-defined.
+    let mut projected = Array2::zeros((k, k));
+    for m in 0..k {
+        let weight = eigenvalues[m].max(0.0);
+        if weight == 0.0 {
+            continue;
+        }
+        let vector = eigenvectors.column(m);
+        for i in 0..k {
+            let scaled = weight * vector[i];
+            for j in 0..k {
+                projected[[i, j]] += scaled * vector[j];
+            }
+        }
+    }
+    Ok(&projected * 0.5 + &projected.t() * 0.5)
 }
 
 fn validate_covariance(cov: &Array2<f64>) -> Result<(), GreenersError> {
