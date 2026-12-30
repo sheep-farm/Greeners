@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Event-study coefficients, errors, statistics and probabilities select from
+  the final embedded OLS result. Shared survival-function inference preserves
+  representable tiny tails and keeps both tables consistent.
+- OLS post-estimation and omnibus tests use the retained fitted covariance,
+  including robust and clustered covariances; mean-prediction intervals and
+  nonlinear contrasts use the same uncertainty as the coefficient table.
+  Column-scaled QR and influence-score covariance preserve valid panel and
+  quantile-regression designs without normal-equation symmetry errors.
+  Clustered and Bartlett HAC covariance use equivalent score cross-products;
+  two-way intersection labels avoid integer overflow.
+- Nearly null covariance propagation uses certified PSD factors or returns a
+  precision error. Nonlinear derivatives use coefficient-unit perturbations with
+  convergence and domain checks, avoiding unit-dependent inference and false
+  zero uncertainty from rounded-flat evaluations.
+- Bayesian linear regression returns marginal posterior coefficient covariance,
+  correctly oriented sign probabilities and exact conjugate log evidence.
+  Augmented likelihood/prior QR preserves responses under distant priors and
+  predictor variation under large offsets without normal equations. Prior
+  whitening, log determinants and residual/prior quadratic forms retain the
+  declared conjugate model.
+- DR cross-fitting uses treatment-specific outcome regressions and reproducible
+  folds, with explicit errors for unidentified nuisance designs.
+- Fuzzy RD propagates the joint outcome/treatment jump covariance through the
+  ratio, using residual contrasts to avoid cancellation in proportional outcomes.
 - FMOLS applies the one-sided Phillips-Hansen bias correction to rows 2..N,
   uses the conditional long-run variance and reports actual Normal probabilities
   for the intercept and slopes, retaining representable small tails. Centred,
@@ -21,6 +45,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Native black-box nonlinear contrasts report unresolved derivatives when sampled
+  values are flat along an uncertain coordinate. This can reject a constant
+  function or a function that ignores such a coefficient; deterministic
+  covariance coordinates are exempt.
+- `OlsResult` retains its fitted covariance and intercept column. External struct
+  literals must initialise these fields from the actual fitted model; using an
+  estimator constructor is preferred. Existing post-estimation signatures remain.
+- Joint tests return scaled Wald Q/q: Student-t inference uses F(q,n-k), whereas
+  Normal inference uses chi-square(q) at Q. Unavailable omnibus tests are labelled
+  unavailable; explicit non-estimable joint restrictions return errors.
+- DR `outcome_reg` represents the cross-fitted factual conditional mean.
+  Double robustness concerns its point estimate; the conventional score-based
+  Wald interval requires both nuisance models to be consistently estimated.
+- Fuzzy-RD intervals retain conventional delta-method inference. Numerically
+  unresolved first stages fail; statistically weak stages and smoothing bias
+  require separate inference methods.
 - FMOLS keeps its public fields/signature but intentionally changes numerical
   results and reports `n_obs=N-1`; R-squared retains its initial all-N OLS meaning.
   Only an exact unit column supplies an explicit intercept. Malformed names,
