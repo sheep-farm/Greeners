@@ -1,5 +1,5 @@
 //! Regression tests for fitted-covariance post-estimation, using explicit sandwich algebra.
-use greeners_core::linalg::LinalgInverse as _;
+use greeners_core::linalg::{LinalgEigh as _, LinalgInverse as _, UPLO};
 use greeners_core::{CovarianceType, InferenceType};
 use greeners_ols::ols::OLS;
 use greeners_ols::wls::WLS;
@@ -440,5 +440,37 @@ fn bartlett_hac_score_windows_match_the_lag_sandwich() {
                 close(fit.covariance[[i, j]], expected[[i, j]]);
             }
         }
+    }
+}
+
+#[test]
+fn two_way_cluster_projects_indefinite_covariance_to_positive_semidefinite() {
+    let g1: Vec<usize> = (0..40).map(|i| i / 8).collect();
+    let g2: Vec<usize> = (0..40).map(|i| i % 8).collect();
+    let x = Array2::from_shape_fn((40, 4), |(i, j)| match j {
+        0 => 1.0,
+        1 => f64::from(g1[i] == 0),
+        2 => f64::from(g2[i] == 7),
+        _ => {
+            let t = i as f64;
+            (0.1 * t).sin() + 0.1 * (0.17 * t).cos()
+        }
+    });
+    let y = Array1::from_shape_fn(40, |i| {
+        let t = i as f64;
+        1.0 + 2.0 * f64::from(g1[i] == 0)
+            + 3.0 * f64::from(g2[i] == 7)
+            + 0.5 * ((0.1 * t).sin() + 0.1 * (0.17 * t).cos())
+            + (0.18 * t).sin()
+    });
+    let fit = OLS::fit(&y, &x, CovarianceType::ClusteredTwoWay(g1, g2)).unwrap();
+    let (eigenvalues, _) = fit.covariance.eigh(UPLO::Lower).unwrap();
+    assert!(eigenvalues.iter().all(|&value| value >= -1e-12));
+    for i in 0..fit.params.len() {
+        assert!(fit.std_errors[i].is_finite());
+        close(
+            fit.covariance[[i, i]],
+            fit.std_errors[i] * fit.std_errors[i],
+        );
     }
 }
